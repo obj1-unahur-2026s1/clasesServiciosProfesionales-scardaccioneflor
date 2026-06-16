@@ -1,9 +1,63 @@
-import example.pepita
+import profesionales.*
+import universidad.*
+import empresa.*
+import provincias.*
+import solicitantes.*
 
-describe "group of tests for pepita" {
 
-  test "pepita has initial energy" {
-    assert.equals(100, pepita.energy())
-  }
+describe "testeamos las empresas que ofrecen servicios de profesionales de distintos tipos" {
+  
+  //universidades
+    const uniSanMartin = new Universidad (provinciaDeOrigen= buenosAires, horonariosPorHoraRecomendado =3500)
+    const  uniRosario = new Universidad (provinciaDeOrigen= santaFe, horonariosPorHoraRecomendado =2800)
+    const uniCorrientes = new Universidad (provinciaDeOrigen= corrientes, horonariosPorHoraRecomendado =4200)
+    const unaHur = new Universidad (provinciaDeOrigen= buenosAires, horonariosPorHoraRecomendado = 8800)
+   // profesionales
+    const juanaVinculada = new ProfesionalVinculado(universidad = uniRosario)
+    const melinaAsociada = new ProfesionalAsociadoLitoral(universidad = uniCorrientes)
+    const rocioLibre  = new ProfesionalLibre(universidad= unaHur, horonariosPorHora = 5000, provinciasEnLasQuePuedeTrabajar = #{santaFe, cordoba, buenosAires}) 
+    const luciana =  new ProfesionalLibre(universidad= uniRosario, horonariosPorHora=3200, provinciasEnLasQuePuedeTrabajar = #{santaFe, entreRios})
+
+    const empresa1 =  new Empresa( horonariosDeReferencia =3500)
+    const persona1 = new Persona(provincia = santaFe)  
+
+method initialize() {
+
+    empresa1.agregarProfesional(juanaVinculada)
+    empresa1.agregarProfesional(rocioLibre)
+    empresa1.agregarProfesional(luciana)
+    empresa1.agregarProfesional(melinaAsociada)
+}
+test "Solo un profesional estudio en Hurlingham" {
+  assert.equals(1, empresa1.cantidadDeProfesionalesContratados(unaHur))
+}
+test "dos de sus profesionales estudiaron en Rosario" {
+  assert.equals(2, empresa1.cantidadDeProfesionalesContratados(uniRosario))
+}
+test "La profesional mas cara es Rocio" {
+ assert.that(
+    empresa1.profesionalesCaros().contains(rocioLibre)
+)
+}
+
+
+test "Las universidades formadoras son Rosario, Corrientes y Hurlingham" {
+  empresa1.universidadesFormadoras()
+  assert.equals(
+        #{uniRosario, uniCorrientes, unaHur},
+        empresa1.universidadesFormadoras()
+    )
+}
+test "La profesional mas barata es Juana" {
+ assert.equals(juanaVinculada, empresa1.profesionalMasBarato())
+}
+
+test "La empresa 1 si puede satisfacer el pedido de persona1" {
+  assert.that(empresa1.puedeSatisfacerSolicitante(persona1))
+}
+
 
 }
+
+
+
